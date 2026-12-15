@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مُعدّ مشاهد الفيديو بالذكاء الاصطناعي</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0b1120; color: #f8fafc; margin: 0; padding: 24px; }
+    .box { max-width: 720px; margin: auto; background: #1e293b; padding: 20px; border-radius: 14px; }
+    label { display: block; margin: 12px 0 6px; font-weight: 600; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; }
+    textarea { min-height: 90px; }
+    .scene-card { background: #0f172a; padding: 12px; border-radius: 10px; margin-top: 12px; border: 1px solid #334155; }
+    button { margin-top: 14px; padding: 10px 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; background: #2563eb; color: #fff; }
+    button.secondary { background: #475569; margin-right: 8px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>مُعدّ مشاهد الفيديو (توليد ملف scenes.json)</h2>
+
+    <label>عنوان المشروع</label>
+    <input id="title" value="مشروع فيديو بالذكاء الاصطناعي" />
+
+    <label>أبعاد الفيديو</label>
+    <select id="aspectRatio">
+      <option value="16:9">أفقي (16:9 - يوتيوب)</option>
+      <option value="9:16">عمودي (9:16 - ريلز / تيك توك)</option>
+    </select>
+
+    <div id="scenesContainer"></div>
+
+    <button class="secondary" onclick="addScene()">+ إضافة مشهد</button>
+    <button onclick="downloadJson()">تحميل scenes.json</button>
+  </div>
+
+  <script>
+    const container = document.getElementById("scenesContainer");
+
+    function addScene(promptText = "") {
+      const index = container.children.length + 1;
+      const card = document.createElement("div");
+      card.className = "scene-card";
+      card.innerHTML = `
+        <label>وصف المشهد #${index} (يفضل بالإنجليزية لدقة التوليد)</label>
+        <textarea class="scene-prompt" placeholder="Describe scene ${index}...">${promptText}</textarea>
+      `;
+      container.appendChild(card);
+    }
+
+    function downloadJson() {
+      const title = document.getElementById("title").value.trim() || "AI Video";
+      const aspect_ratio = document.getElementById("aspectRatio").value;
+      const prompts = Array.from(document.querySelectorAll(".scene-prompt"))
+        .map((el, i) => ({ id: i + 1, prompt: el.value.trim() }))
+        .filter((s) => s.prompt.length > 0);
+
+      const payload = { title, aspect_ratio, scenes: prompts };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "scenes.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    addScene("Aerial shot of coastal cliffs at golden hour, cinematic camera movement, 4k");
+  </script>
+</body>
+</html>

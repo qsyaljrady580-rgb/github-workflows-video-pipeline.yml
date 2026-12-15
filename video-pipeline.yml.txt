@@ -1,0 +1,38 @@
+name: AI Video Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      aspect_ratio:
+        description: "Aspect ratio (16:9 or 9:16)"
+        required: false
+        default: "16:9"
+
+jobs:
+  build-video:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run video generation script
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python build_video.py
+
+      - name: Upload final video artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-video
+          path: output/final_video.mp4

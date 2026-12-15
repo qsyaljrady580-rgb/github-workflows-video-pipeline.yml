@@ -1,0 +1,14 @@
+{
+  "title": "فيديو تعريفي بالذكاء الاصطناعي",
+  "aspect_ratio": "16:9",
+  "scenes": [
+    {
+      "id": 1,
+      "prompt": "Cinematic wide shot of a modern desert observatory at sunrise, warm golden light, ultra detailed, 4k"
+    },
+    {
+      "id": 2,
+      "prompt": "Close up of a sleek robotic arm assembling a solar panel in a clean workshop, smooth camera motion"
+    }
+  ]
+}
